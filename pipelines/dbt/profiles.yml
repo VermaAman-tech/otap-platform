@@ -1,0 +1,28 @@
+otap:
+  target: dev
+  outputs:
+    dev:
+      type: trino
+      method: none
+      host: localhost
+      port: 8080
+      database: iceberg
+      schema: bronze
+      threads: 4
+      http_scheme: http
+      session_properties:
+        query_max_run_time: 5m
+        exchange_compression: true
+    
+    prod:
+      type: trino
+      method: none
+      host: trino
+      port: 8080
+      database: iceberg
+      schema: bronze
+      threads: 8
+      http_scheme: http
+      session_properties:
+        query_max_run_time: 10m
+        exchange_compression: true

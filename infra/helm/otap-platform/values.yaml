@@ -1,0 +1,194 @@
+# Default values for OTAP platform
+
+# ==================================
+# Global settings
+# ==================================
+global:
+  environment: development
+  domain: otap.local
+  storageClass: standard
+
+# ==================================
+# Kafka Configuration
+# ==================================
+kafka:
+  enabled: true
+  replicaCount: 3
+  persistence:
+    enabled: true
+    size: 50Gi
+  resources:
+    requests:
+      memory: "2Gi"
+      cpu: "1000m"
+    limits:
+      memory: "4Gi"
+      cpu: "2000m"
+  metrics:
+    kafka:
+      enabled: true
+    jmx:
+      enabled: true
+
+# ==================================
+# PostgreSQL Configuration
+# ==================================
+postgresql:
+  enabled: true
+  auth:
+    username: otap
+    password: otap_password
+    database: fleetdb
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+    resources:
+      requests:
+        memory: "1Gi"
+        cpu: "500m"
+
+# ==================================
+# MinIO Configuration
+# ==================================
+minio:
+  enabled: true
+  mode: standalone
+  auth:
+    rootUser: admin
+    rootPassword: password
+  persistence:
+    enabled: true
+    size: 100Gi
+  buckets:
+    - name: bronze
+      policy: none
+      purge: false
+    - name: silver
+      policy: none
+      purge: false
+    - name: gold
+      policy: none
+      purge: false
+
+# ==================================
+# Redis Configuration
+# ==================================
+redis:
+  enabled: true
+  architecture: standalone
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+# ==================================
+# Flink Configuration
+# ==================================
+flink:
+  enabled: true
+  jobmanager:
+    replicas: 1
+    resources:
+      requests:
+        memory: "2Gi"
+        cpu: "1000m"
+      limits:
+        memory: "4Gi"
+        cpu: "2000m"
+  taskmanager:
+    replicas: 3
+    resources:
+      requests:
+        memory: "4Gi"
+        cpu: "2000m"
+      limits:
+        memory: "8Gi"
+        cpu: "4000m"
+
+# ==================================
+# Airflow Configuration
+# ==================================
+airflow:
+  enabled: true
+  executor: KubernetesExecutor
+  webserver:
+    replicas: 1
+  scheduler:
+    replicas: 1
+  workers:
+    replicas: 2
+
+# ==================================
+# Monitoring Stack
+# ==================================
+monitoring:
+  enabled: true
+  prometheus:
+    retention: 15d
+    storageSize: 50Gi
+  grafana:
+    adminPassword: admin
+    persistence:
+      enabled: true
+      size: 10Gi
+
+# ==================================
+# ClickHouse Configuration
+# ==================================
+clickhouse:
+  enabled: true
+  shards: 1
+  replicas: 2
+  persistence:
+    enabled: true
+    size: 100Gi
+
+# ==================================
+# Cassandra Configuration
+# ==================================
+cassandra:
+  enabled: true
+  cluster:
+    replicaCount: 3
+  dbUser:
+    user: otap
+    password: otap_password
+  persistence:
+    enabled: true
+    size: 50Gi
+
+# ==================================
+# Application Services
+# ==================================
+producer:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: ghcr.io/otap/producer
+    tag: latest
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+
+apiGateway:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: ghcr.io/otap/api-gateway
+    tag: latest
+  service:
+    type: LoadBalancer
+    port: 80
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: api.otap.local
+        paths:
+          - path: /
+            pathType: Prefix

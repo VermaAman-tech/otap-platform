@@ -1,0 +1,58 @@
+apiVersion: v2
+name: otap-platform
+description: Open Telemetry & Analytics Platform - Production Data Engineering Stack
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - data-engineering
+  - kafka
+  - flink
+  - iceberg
+  - analytics
+maintainers:
+  - name: OTAP Team
+    email: team@otap.com
+
+dependencies:
+  # Kafka ecosystem
+  - name: kafka
+    version: "26.4.2"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: kafka.enabled
+
+  # PostgreSQL
+  - name: postgresql
+    version: "13.2.24"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: postgresql.enabled
+
+  # Redis
+  - name: redis
+    version: "18.4.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.enabled
+
+  # MinIO
+  - name: minio
+    version: "12.10.1"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: minio.enabled
+
+  # Prometheus + Grafana
+  - name: kube-prometheus-stack
+    version: "54.2.2"
+    repository: "https://prometheus-community.github.io/helm-charts"
+    condition: monitoring.enabled
+
+  # Apache Flink
+  - name: flink-kubernetes-operator
+    version: "1.7.0"
+    repository: "https://downloads.apache.org/flink/flink-kubernetes-operator-1.7.0/"
+    condition: flink.enabled
+
+  # Apache Airflow
+  - name: airflow
+    version: "1.11.0"
+    repository: "https://airflow.apache.org"
+    condition: airflow.enabled

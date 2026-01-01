@@ -1,0 +1,51 @@
+version: 2
+
+sources:
+  - name: iceberg
+    description: Apache Iceberg lakehouse tables
+    database: iceberg
+    schema: bronze
+    tables:
+      - name: bronze_events
+        description: Raw device events from Kafka/Flink
+        columns:
+          - name: event_id
+            description: Unique event identifier
+            tests:
+              - unique
+              - not_null
+          - name: device_id
+            description: Device identifier
+            tests:
+              - not_null
+          - name: ts
+            description: Event timestamp (epoch milliseconds)
+            tests:
+              - not_null
+          - name: latitude
+            description: Device latitude
+          - name: longitude
+            description: Device longitude
+          - name: speed
+            description: Device speed
+          - name: event_type
+            description: Type of event
+          - name: payload
+            description: Additional event metadata
+
+      - name: cdc_devices
+        description: CDC stream from devices table
+        columns:
+          - name: device_id
+            description: Device identifier
+            tests:
+              - unique
+              - not_null
+          - name: device_type
+            description: Type of device
+          - name: manufacturer
+            description: Device manufacturer
+          - name: model
+            description: Device model
+          - name: status
+            description: Device status

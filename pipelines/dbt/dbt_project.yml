@@ -1,0 +1,54 @@
+name: 'otap_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'otap'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  otap_analytics:
+    # Bronze layer - raw data ingestion
+    bronze:
+      +materialized: incremental
+      +schema: bronze
+      +on_schema_change: "append_new_columns"
+      +tags: ["bronze", "raw"]
+    
+    # Silver layer - cleaned and validated
+    silver:
+      +materialized: incremental
+      +schema: silver
+      +on_schema_change: "fail"
+      +tags: ["silver", "cleaned"]
+    
+    # Gold layer - business-ready analytics
+    gold:
+      +materialized: table
+      +schema: gold
+      +tags: ["gold", "analytics"]
+
+seeds:
+  +schema: seeds
+  +quote_columns: false
+
+snapshots:
+  +target_schema: snapshots
+  +strategy: timestamp
+  +updated_at: updated_at
+
+on-run-start:
+  - "{{ log('Starting dbt run at ' ~ run_started_at, info=True) }}"
+
+on-run-end:
+  - "{{ log('dbt run completed at ' ~ run_started_at, info=True) }}"
